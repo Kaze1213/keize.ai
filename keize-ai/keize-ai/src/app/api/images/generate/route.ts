@@ -116,7 +116,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       base64: image.base64,
-      mimeType: image.mimeType || "image/png",
+      mimeType: image.mediaType || "image/png",
       provider: chosenProvider,
       creditsCharged: 40,
     });
