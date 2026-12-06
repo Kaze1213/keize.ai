@@ -1,5 +1,6 @@
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText } from "ai";
-import { getLanguageModel, isProviderConfigured } from "./providers";
+import { isProviderConfigured } from "./providers";
 
 export interface WebCitation {
   title: string;
@@ -21,7 +22,7 @@ export interface SearchProvider {
 
 /**
  * Gemini Search Grounding implementation of SearchProvider.
- * Extracts real grounding metadata URLs and titles without fabricating citations.
+ * Extracts real grounding source URLs and titles without fabricating citations.
  */
 export class GeminiSearchProvider implements SearchProvider {
   readonly name = "gemini-search-grounding";
@@ -33,12 +34,15 @@ export class GeminiSearchProvider implements SearchProvider {
       );
     }
 
-    const model = getLanguageModel("google", "gemini-2.5-flash", {
-      useSearchGrounding: true,
+    const google = createGoogleGenerativeAI({
+      apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
     });
 
     const result = await generateText({
-      model,
+      model: google("gemini-2.5-flash"),
+      tools: {
+        google_search: google.tools.googleSearch({}),
+      },
       system:
         "You are a research assistant. Search the web for current, factual information and summarize key findings concisely with dates where available. Never invent URLs.",
       prompt: query,
@@ -47,7 +51,7 @@ export class GeminiSearchProvider implements SearchProvider {
     const citations: WebCitation[] = [];
     const seenUrls = new Set<string>();
 
-    // Extract grounding chunks from provider metadata if present
+    // Extract grounding chunks from provider metadata if present.
     const googleMeta = result.providerMetadata?.google as
       | {
           groundingMetadata?: {
@@ -70,14 +74,19 @@ export class GeminiSearchProvider implements SearchProvider {
       }
     }
 
-    // Also include any AI SDK sources array if populated
-    const sdkSources = (result as unknown as { sources?: Array<{ url?: string; title?: string }> }).sources ?? [];
-    for (const src of sdkSources) {
-      if (src.url && !seenUrls.has(src.url)) {
-        seenUrls.add(src.url);
+    // Also include the AI SDK sources array when populated.
+    const sdkSources = (
+      result as unknown as {
+        sources?: Array<{ url?: string; title?: string }>;
+      }
+    ).sources ?? [];
+
+    for (const source of sdkSources) {
+      if (source.url && !seenUrls.has(source.url)) {
+        seenUrls.add(source.url);
         citations.push({
-          title: src.title || src.url,
-          url: src.url,
+          title: source.title || source.url,
+          url: source.url,
         });
       }
     }
