@@ -17,8 +17,7 @@ export function isProviderConfigured(provider: AIProviderId): boolean {
 
 export function getLanguageModel(
   provider: AIProviderId,
-  modelId: string,
-  options?: { useSearchGrounding?: boolean }
+  modelId: string
 ): LanguageModel {
   if (!isProviderConfigured(provider)) {
     throw new Error(
@@ -31,10 +30,9 @@ export function getLanguageModel(
       const google = createGoogleGenerativeAI({
         apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
       });
-      // Google Search Grounding is attached via provider tools/options in Gemini 2.x
-      return google(modelId, {
-        useSearchGrounding: options?.useSearchGrounding ?? false,
-      } as Record<string, unknown>);
+      // The current @ai-sdk/google provider accepts the model ID as its only argument.
+      // Live web research is handled by the separate SearchProvider integration.
+      return google(modelId);
     }
     case "openai": {
       const openai = createOpenAI({
