@@ -1,4 +1,4 @@
-import type { CoreMessage } from "ai";
+import type { ModelMessage } from "ai";
 
 export interface StoredMessage {
   role: "user" | "assistant" | "system";
@@ -31,7 +31,7 @@ export function estimateTokens(text: string): number {
  */
 export function buildConversationContext(options: ContextBuildOptions): {
   systemPrompt: string;
-  messages: CoreMessage[];
+  messages: ModelMessage[];
   estimatedInputTokens: number;
   truncatedCount: number;
 } {
@@ -80,7 +80,7 @@ export function buildConversationContext(options: ContextBuildOptions): {
 
   // Window recent messages within token budget
   const recentSlice = options.messages.slice(-maxRecent);
-  const selected: CoreMessage[] = [];
+  const selected: ModelMessage[] = [];
   let runningTokens = estimateTokens(systemPrompt);
 
   for (let i = recentSlice.length - 1; i >= 0; i--) {
