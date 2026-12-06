@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { experimental_generateImage as generateImage } from "ai";
+import { generateImage } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { z } from "zod";
