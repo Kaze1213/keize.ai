@@ -18,7 +18,7 @@ KEIZE AI is a production-oriented, multi-provider AI assistant platform built wi
 
 ## 1. Prerequisites
 
-- **Node.js** 18.20+ (Node 22+ recommended)
+- **Node.js 18.20+** (Node 22+ recommended)
 - **Supabase** project with PostgreSQL `pgvector` extension enabled
 - At least one AI provider key (**Google Gemini** recommended as default)
 
@@ -59,6 +59,8 @@ cp .env.example .env.local
 | `RAZORPAY_WEBHOOK_SECRET` | Optional | Razorpay webhook HMAC-SHA256 secret |
 | `ADMIN_EMAILS` | Optional | Comma-separated admin emails allowed in `/admin` |
 | `GLOBAL_DAILY_SPEND_LIMIT_USD` | Optional | Emergency daily platform spend cap (default `50.00`) |
+
+> **Frontend preview note:** The Vercel preview can be deployed without provider keys, but AI chat, authentication, storage, billing, and other backend-dependent features will remain unavailable until their required services and environment variables are configured.
 
 ## 4. Local Development & Testing
 
