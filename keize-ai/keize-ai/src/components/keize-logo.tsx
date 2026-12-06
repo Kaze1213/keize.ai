@@ -14,7 +14,15 @@ export function KeizeLogo({
         alt={showWordmark ? "" : "KEIZE AI"}
         width={size}
         height={size}
-        className="shrink-0"
+        className="shrink-0 dark:hidden"
+        priority
+      />
+      <Image
+        src="/logo-white.png"
+        alt={showWordmark ? "" : "KEIZE AI"}
+        width={size}
+        height={size}
+        className="hidden shrink-0 dark:block"
         priority
       />
       {showWordmark && (
