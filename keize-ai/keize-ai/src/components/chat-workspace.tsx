@@ -36,24 +36,24 @@ interface ChatWorkspaceProps {
 
 const SUGGESTED_PROMPTS = [
   {
-    title: "Live Web Research",
-    prompt: "Research the latest breakthroughs in open-weight reasoning models and cite sources.",
-    mode: "research" as const,
+    title: "Learn something new",
+    prompt: "Explain a difficult concept in simple language with a practical example.",
+    mode: "chat" as const,
   },
   {
-    title: "Architecture & Code",
-    prompt: "Design a rate-limited webhook processor in TypeScript with idempotency keys.",
-    mode: "coding" as const,
+    title: "Solve a problem",
+    prompt: "Help me break this problem into clear steps and find the best solution.",
+    mode: "chat" as const,
   },
   {
-    title: "Analyze a Document",
-    prompt: "Summarize the key risks and action items from my uploaded PDF.",
-    mode: "document" as const,
+    title: "Build with code",
+    prompt: "Help me plan and build a small project step by step.",
+    mode: "chat" as const,
   },
   {
-    title: "Executive Writing",
-    prompt: "Draft a crisp product launch memo for our Q1 AI workspace release.",
-    mode: "writing" as const,
+    title: "Improve an idea",
+    prompt: "Critically review my idea, point out weaknesses, and suggest improvements.",
+    mode: "chat" as const,
   },
 ];
 
@@ -293,26 +293,26 @@ export function ChatWorkspace({
       const reader = res.body?.getReader();
       const decoder = new TextDecoder();
       let accumulated = "";
+      let pending = "";
+
+      const applyTextFrame = (line: string) => {
+        if (!line.startsWith("0:")) return;
+        try {
+          accumulated += JSON.parse(line.slice(2));
+        } catch {
+          // Ignore malformed/incomplete protocol frames rather than showing raw stream data.
+        }
+      };
 
       if (reader) {
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-          const chunk = decoder.decode(value, { stream: true });
 
-          // Parse Vercel AI SDK UI stream lines or raw text
-          for (const line of chunk.split("\n")) {
-            if (!line) continue;
-            if (line.startsWith("0:")) {
-              try {
-                accumulated += JSON.parse(line.slice(2));
-              } catch {
-                accumulated += line.slice(2);
-              }
-            } else if (!line.startsWith("e:") && !line.startsWith("d:")) {
-              accumulated += line;
-            }
-          }
+          pending += decoder.decode(value, { stream: true });
+          const lines = pending.split("\n");
+          pending = lines.pop() ?? "";
+          lines.forEach(applyTextFrame);
 
           setMessages((prev) =>
             prev.map((m) =>
@@ -327,6 +327,16 @@ export function ChatWorkspace({
             )
           );
         }
+
+        pending += decoder.decode();
+        if (pending) applyTextFrame(pending);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? { ...m, content: accumulated, modelId: usedModel, citations }
+              : m
+          )
+        );
       }
 
       await refreshConversations();
@@ -447,8 +457,8 @@ export function ChatWorkspace({
                     : "What would you like to build or research?"}
                 </h1>
                 <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                  Chat across Gemini, OpenAI, and Anthropic with live web
-                  citations, document RAG, and creation tools.
+                  Powered by Gemini 2.5 Flash. Ask questions, solve problems,
+                  learn faster, and build your ideas. Guest chats are temporary.
                 </p>
               </div>
 
