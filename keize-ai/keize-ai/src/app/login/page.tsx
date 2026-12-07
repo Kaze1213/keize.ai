@@ -2,12 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { KeizeLogo } from "@/components/keize-logo";
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    const redirectTo = searchParams.get("redirectTo");
     const supabase = createClient();
     if (!supabase) {
       setError(
@@ -36,7 +38,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/");
+    router.push(redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/");
     router.refresh();
   };
 
@@ -52,6 +54,12 @@ export default function LoginPage() {
             One Workspace. Limitless Intelligence.
           </p>
         </div>
+
+        {searchParams.get("error") === "auth_callback_failed" && (
+          <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-xs">
+            Email verification could not be completed. Please request a new confirmation link and try again.
+          </div>
+        )}
 
         <form onSubmit={handleLogin} className="space-y-3.5">
           <div className="space-y-1">
