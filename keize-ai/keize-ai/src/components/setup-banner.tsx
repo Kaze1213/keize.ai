@@ -16,9 +16,8 @@ export function SetupBanner({ status }: { status: EnvStatus }) {
             Environment Setup Required
           </div>
           <p className="text-muted-foreground text-xs leading-relaxed">
-            KEIZE AI does not fake external connections. Add the missing server
-            credentials in <code className="font-mono">.env.local</code> to
-            enable authentication, persistent storage, and live AI responses:
+            Add your Gemini API key to Vercel to enable live AI responses.
+            Guest chats will work without an account, but they are not saved yet.
           </p>
           <ul className="space-y-1 text-xs font-mono">
             {status.missingRequired.map((item) => (
