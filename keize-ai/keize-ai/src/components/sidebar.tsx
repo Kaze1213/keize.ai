@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Check,
   ChevronLeft,
@@ -9,6 +10,7 @@ import {
   Cpu,
   Folder,
   MessageSquare,
+  LogOut,
   Moon,
   Pencil,
   Plus,
@@ -89,6 +91,15 @@ export function Sidebar({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const { resolvedTheme, setTheme } = useTheme();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    const response = await fetch("/api/auth/signout", { method: "POST" });
+    if (response.ok) {
+      router.replace("/");
+      router.refresh();
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -343,6 +354,17 @@ export function Sidebar({
 
           {!collapsed && (
             <>
+              {userEmail && (
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-surface-hover transition-colors"
+                  title="Sign out"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              )}
               <Link
                 href="/settings"
                 className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors"
