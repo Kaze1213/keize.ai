@@ -261,10 +261,13 @@ export function ChatWorkspace({
         signal: controller.signal,
         body: JSON.stringify({
           conversationId: activeConversationId,
-          messages: nextMessages.map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
+          // Never send the empty assistant placeholder created while a response is pending.
+          messages: nextMessages
+            .filter((m) => typeof m.content === "string" && m.content.trim().length > 0)
+            .map((m) => ({
+              role: m.role,
+              content: m.content,
+            })),
           modelId: selectedModel,
           webResearch: webResearch || toolMode === "research",
           fileIds: attachedFiles.map((f) => f.id),
@@ -294,13 +297,24 @@ export function ChatWorkspace({
       const decoder = new TextDecoder();
       let accumulated = "";
       let pending = "";
+      const isGuestTextStream = res.headers.get("X-Guest-Mode") === "true";
+
+      const updateAssistant = () => {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? { ...m, content: accumulated, modelId: usedModel, citations }
+              : m
+          )
+        );
+      };
 
       const applyTextFrame = (line: string) => {
         if (!line.startsWith("0:")) return;
         try {
           accumulated += JSON.parse(line.slice(2));
         } catch {
-          // Ignore malformed/incomplete protocol frames rather than showing raw stream data.
+          // Ignore malformed protocol frames.
         }
       };
 
@@ -309,34 +323,30 @@ export function ChatWorkspace({
           const { done, value } = await reader.read();
           if (done) break;
 
-          pending += decoder.decode(value, { stream: true });
-          const lines = pending.split("\n");
-          pending = lines.pop() ?? "";
-          lines.forEach(applyTextFrame);
-
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantId
-                ? {
-                    ...m,
-                    content: accumulated,
-                    modelId: usedModel,
-                    citations,
-                  }
-                : m
-            )
-          );
+          const chunk = decoder.decode(value, { stream: true });
+          if (isGuestTextStream) {
+            accumulated += chunk;
+          } else {
+            pending += chunk;
+            const lines = pending.split("\n");
+            pending = lines.pop() ?? "";
+            lines.forEach(applyTextFrame);
+          }
+          updateAssistant();
         }
 
-        pending += decoder.decode();
-        if (pending) applyTextFrame(pending);
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantId
-              ? { ...m, content: accumulated, modelId: usedModel, citations }
-              : m
-          )
-        );
+        const finalChunk = decoder.decode();
+        if (isGuestTextStream) {
+          accumulated += finalChunk;
+        } else {
+          pending += finalChunk;
+          if (pending) applyTextFrame(pending);
+        }
+        updateAssistant();
+
+        if (!accumulated.trim()) {
+          setErrorMsg("Gemini returned an empty response. Please try again.");
+        }
       }
 
       await refreshConversations();
