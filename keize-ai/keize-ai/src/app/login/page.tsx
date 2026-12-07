@@ -1,14 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { KeizeLogo } from "@/components/keize-logo";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const [redirectTo, setRedirectTo] = useState<string | null>(null);
+  const [callbackError, setCallbackError] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setRedirectTo(params.get("redirectTo"));
+    setCallbackError(params.get("error") === "auth_callback_failed");
+  }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -17,7 +24,6 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const redirectTo = searchParams.get("redirectTo");
     const supabase = createClient();
     if (!supabase) {
       setError(
@@ -55,7 +61,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {searchParams.get("error") === "auth_callback_failed" && (
+        {callbackError && (
           <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-xs">
             Email verification could not be completed. Please request a new confirmation link and try again.
           </div>
