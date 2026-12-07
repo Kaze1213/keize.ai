@@ -229,7 +229,7 @@ ON CONFLICT (plan_tier) DO NOTHING;
 -- Seed default configurable models (Google Gemini default)
 INSERT INTO public.model_configs (model_id, display_name, provider, capabilities, min_plan_tier, input_cost_per_1m, output_cost_per_1m, max_output_tokens, is_enabled, is_default, sort_order)
 VALUES
-  ('gemini-2.5-flash', 'Gemini 2.5 Flash', 'google', '["chat","streaming","vision","document","research","coding","writing","json"]', 'FREE', 0.15, 0.60, 8192, TRUE, TRUE, 1),
+  ('gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite', 'google', '["chat","streaming","vision","document","research","coding","writing","json"]', 'FREE', 0.15, 0.60, 8192, TRUE, TRUE, 1),
   ('gemini-2.5-pro', 'Gemini 2.5 Pro', 'google', '["chat","streaming","reasoning","vision","document","research","coding","writing","json"]', 'PLUS', 1.25, 10.00, 16384, TRUE, FALSE, 2),
   ('gpt-4o-mini', 'GPT-4o Mini', 'openai', '["chat","streaming","vision","coding","writing","json"]', 'FREE', 0.15, 0.60, 8192, TRUE, FALSE, 3),
   ('gpt-4o', 'GPT-4o', 'openai', '["chat","streaming","reasoning","vision","coding","writing","json"]', 'PRO', 2.50, 10.00, 16384, TRUE, FALSE, 4),
