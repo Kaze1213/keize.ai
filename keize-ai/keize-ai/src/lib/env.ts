@@ -31,13 +31,10 @@ export function getEnvStatus(): EnvStatus {
       process.env.RAZORPAY_KEY_SECRET?.trim()
   );
 
+  // The initial public release supports ephemeral Gemini guest chat.
+  // Supabase and additional providers are optional until accounts and persistence ship.
   const missingRequired: string[] = [];
-  if (!supabaseUrl) missingRequired.push("NEXT_PUBLIC_SUPABASE_URL");
-  if (!supabaseAnon) missingRequired.push("NEXT_PUBLIC_SUPABASE_ANON_KEY");
-  if (!supabaseService) missingRequired.push("SUPABASE_SERVICE_ROLE_KEY");
-  if (!google && !openai && !anthropic) {
-    missingRequired.push("GOOGLE_GENERATIVE_AI_API_KEY (or OPENAI_API_KEY / ANTHROPIC_API_KEY)");
-  }
+  if (!google) missingRequired.push("GOOGLE_GENERATIVE_AI_API_KEY");
 
   return {
     supabaseConfigured: supabaseUrl && supabaseAnon,
