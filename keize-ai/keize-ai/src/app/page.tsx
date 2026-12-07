@@ -18,7 +18,7 @@ export default async function HomePage() {
   let initialConversations: ConversationSummary[] = [];
   // The first public release is Gemini-only. Additional providers will be enabled later.
   let initialModels: ModelConfigRecord[] = DEFAULT_MODEL_CONFIGS.filter(
-    (model) => model.provider === "google"
+    (model) => model.provider === "google" && model.isDefault
   );
 
   const supabase = await createClient();
@@ -58,7 +58,7 @@ export default async function HomePage() {
 
       if (models && models.length > 0) {
         initialModels = models
-          .filter((m) => m.provider === "google")
+          .filter((m) => m.provider === "google" && m.is_default)
           .map((m) => ({
           modelId: m.model_id,
           displayName: m.display_name,
