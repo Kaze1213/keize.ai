@@ -39,8 +39,8 @@ export const PLAN_TIER_RANK: Record<PlanTier, number> = {
  */
 export const DEFAULT_MODEL_CONFIGS: ModelConfigRecord[] = [
   {
-    modelId: "gemini-2.5-flash",
-    displayName: "Gemini 2.5 Flash",
+    modelId: "gemini-3.5-flash-lite",
+    displayName: "Gemini 3.5 Flash-Lite",
     provider: "google",
     capabilities: [
       "chat",
@@ -58,7 +58,7 @@ export const DEFAULT_MODEL_CONFIGS: ModelConfigRecord[] = [
     maxOutputTokens: 8192,
     isEnabled: true,
     isDefault: true,
-    description: "Fast, cost-efficient multimodal default with web grounding.",
+    description: "Fast, cost-efficient Gemini model for everyday chat and lightweight reasoning.",
   },
   {
     modelId: "gemini-2.5-pro",
