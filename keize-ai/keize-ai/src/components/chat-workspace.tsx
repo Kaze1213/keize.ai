@@ -574,6 +574,7 @@ export function ChatWorkspace({
                 />
                 <button
                   type="button"
+                  hidden={!initialUser}
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs text-muted-foreground hover:text-foreground hover:bg-surface-hover transition-colors"
@@ -587,6 +588,7 @@ export function ChatWorkspace({
 
                 <button
                   type="button"
+                  hidden={!initialUser}
                   onClick={() => {
                     const next = !webResearch;
                     setWebResearch(next);
@@ -604,6 +606,7 @@ export function ChatWorkspace({
 
                 <button
                   type="button"
+                  hidden={!initialUser}
                   onClick={() =>
                     setToolMode(toolMode === "coding" ? "chat" : "coding")
                   }
@@ -619,6 +622,7 @@ export function ChatWorkspace({
 
                 <button
                   type="button"
+                  hidden={!initialUser}
                   onClick={() =>
                     setToolMode(toolMode === "writing" ? "chat" : "writing")
                   }
