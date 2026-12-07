@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { sanitizeExternalText } from "@/lib/security/sanitize";
 import { routeToModel } from "@/lib/ai/router";
-import { buildFallbackChain, getLanguageModel } from "@/lib/ai/providers";
+import { buildFallbackChain, getLanguageModel, isProviderConfigured } from "@/lib/ai/providers";
 import { buildConversationContext, estimateTokens } from "@/lib/ai/context";
 import { getActiveSearchProvider, type WebCitation } from "@/lib/ai/research";
 import { retrieveRelevantDocumentChunks } from "@/lib/documents/processor";
@@ -68,10 +68,55 @@ export async function POST(req: Request) {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return NextResponse.json(
-        { error: "Authentication required. Please sign in to chat." },
-        { status: 401 }
-      );
+      // Public Gemini demo: chat works before Supabase is configured.
+      // Guest conversations are intentionally ephemeral and are not persisted.
+      if (!isProviderConfigured("google")) {
+        return NextResponse.json(
+          { error: "Gemini is not configured yet. Add GOOGLE_GENERATIVE_AI_API_KEY in Vercel Project Settings → Environment Variables, then redeploy." },
+          { status: 503 }
+        );
+      }
+
+      const forwardedFor = req.headers.get("x-forwarded-for");
+      const guestIp = forwardedFor?.split(",")[0]?.trim() || "unknown";
+      const guestRate = await checkRateLimit(`guest-chat:${guestIp}`, 10);
+      if (!guestRate.allowed) {
+        return NextResponse.json(
+          { error: "Guest message limit reached. Please wait a minute and try again." },
+          { status: 429 }
+        );
+      }
+
+      const guestContext = buildConversationContext({
+        messages: parsed.data.messages
+          .filter((message) => message.role !== "system")
+          .map((message) => ({
+            role: message.role as "user" | "assistant",
+            content: message.content,
+          })),
+        maxHistoryTokens: 6000,
+        maxRecentMessages: 16,
+      });
+
+      try {
+        const result = streamText({
+          model: getLanguageModel("google", "gemini-2.5-flash"),
+          system: guestContext.systemPrompt,
+          messages: guestContext.messages,
+          maxOutputTokens: 4096,
+          abortSignal: req.signal,
+        });
+        const response = result.toUIMessageStreamResponse();
+        response.headers.set("X-Model-Id", "gemini-2.5-flash");
+        response.headers.set("X-Guest-Mode", "true");
+        return response;
+      } catch (guestError) {
+        console.error("Guest Gemini request failed:", guestError);
+        return NextResponse.json(
+          { error: "Gemini could not start this response. Check the API key and try again." },
+          { status: 502 }
+        );
+      }
     }
 
     // Rate limiting
