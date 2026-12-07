@@ -95,7 +95,9 @@ export async function POST(req: Request) {
           maxOutputTokens: 4096,
           abortSignal: req.signal,
         });
-        const response = result.toUIMessageStreamResponse();
+        // Guest chat uses a plain text stream so the lightweight public client
+        // can render tokens without requiring an authenticated UI-message session.
+        const response = result.toTextStreamResponse();
         response.headers.set("X-Model-Id", "gemini-2.5-flash");
         response.headers.set("X-Guest-Mode", "true");
         return response;
