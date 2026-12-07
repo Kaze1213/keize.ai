@@ -52,22 +52,11 @@ export async function POST(req: Request) {
     }
 
     const supabase = await createClient();
-    if (!supabase) {
-      return NextResponse.json(
-        {
-          error:
-            "Supabase is not configured. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local.",
-        },
-        { status: 503 }
-      );
-    }
+    const authResult = supabase ? await supabase.auth.getUser() : null;
+    const user = authResult?.data.user ?? null;
+    const authError = authResult?.error ?? null;
 
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    if (!supabase || authError || !user) {
       // Public Gemini demo: chat works before Supabase is configured.
       // Guest conversations are intentionally ephemeral and are not persisted.
       if (!isProviderConfigured("google")) {
