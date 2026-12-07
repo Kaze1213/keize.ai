@@ -469,7 +469,7 @@ export function ChatWorkspace({
                     type="button"
                     onClick={() => {
                       setToolMode(item.mode);
-                      if (item.mode === "research") setWebResearch(true);
+                      setWebResearch(false);
                       setInput(item.prompt);
                     }}
                     className="text-left p-4 rounded-xl border border-border bg-surface hover:bg-surface-hover transition-colors space-y-1"
