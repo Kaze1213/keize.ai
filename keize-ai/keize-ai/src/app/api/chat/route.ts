@@ -89,16 +89,19 @@ export async function POST(req: Request) {
 
       try {
         const result = streamText({
-          model: getLanguageModel("google", "gemini-2.5-flash"),
+          model: getLanguageModel("google", "gemini-3.5-flash-lite"),
           system: guestContext.systemPrompt,
           messages: guestContext.messages,
           maxOutputTokens: 4096,
           abortSignal: req.signal,
+          onError: ({ error }) => {
+            console.error("Gemini guest stream error:", error);
+          },
         });
         // Guest chat uses a plain text stream so the lightweight public client
         // can render tokens without requiring an authenticated UI-message session.
         const response = result.toTextStreamResponse();
-        response.headers.set("X-Model-Id", "gemini-2.5-flash");
+        response.headers.set("X-Model-Id", "gemini-3.5-flash-lite");
         response.headers.set("X-Guest-Mode", "true");
         return response;
       } catch (guestError) {
