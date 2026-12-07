@@ -16,7 +16,10 @@ export default async function HomePage() {
     isAdmin: boolean;
   } | null = null;
   let initialConversations: ConversationSummary[] = [];
-  let initialModels: ModelConfigRecord[] = DEFAULT_MODEL_CONFIGS;
+  // The first public release is Gemini-only. Additional providers will be enabled later.
+  let initialModels: ModelConfigRecord[] = DEFAULT_MODEL_CONFIGS.filter(
+    (model) => model.provider === "google"
+  );
 
   const supabase = await createClient();
   if (supabase) {
@@ -54,7 +57,9 @@ export default async function HomePage() {
       initialConversations = (convs as ConversationSummary[]) ?? [];
 
       if (models && models.length > 0) {
-        initialModels = models.map((m) => ({
+        initialModels = models
+          .filter((m) => m.provider === "google")
+          .map((m) => ({
           modelId: m.model_id,
           displayName: m.display_name,
           provider: m.provider,
