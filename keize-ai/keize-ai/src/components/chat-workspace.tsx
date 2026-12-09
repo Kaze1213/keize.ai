@@ -310,11 +310,35 @@ export function ChatWorkspace({
       };
 
       const applyTextFrame = (line: string) => {
-        if (!line.startsWith("0:")) return;
-        try {
-          accumulated += JSON.parse(line.slice(2));
-        } catch {
-          // Ignore malformed protocol frames.
+        // Guest mode uses the legacy AI SDK text stream (0:"text").
+        if (line.startsWith("0:")) {
+          try {
+            accumulated += JSON.parse(line.slice(2));
+          } catch {
+            // Ignore malformed protocol frames.
+          }
+          return;
+        }
+
+        // Authenticated mode uses the AI SDK UI message stream (data: {...}).
+        // Only text-delta events contain visible assistant output.
+        if (line.startsWith("data:")) {
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") return;
+          try {
+            const event = JSON.parse(payload) as {
+              type?: string;
+              delta?: string;
+              text?: string;
+            };
+            if (event.type === "text-delta" && typeof event.delta === "string") {
+              accumulated += event.delta;
+            } else if (event.type === "text" && typeof event.text === "string") {
+              accumulated += event.text;
+            }
+          } catch {
+            // Ignore non-JSON SSE lines and protocol metadata.
+          }
         }
       };
 
