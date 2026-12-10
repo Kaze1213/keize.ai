@@ -19,6 +19,7 @@ import { DEFAULT_MODEL_CONFIGS, type ModelConfigRecord } from "@/lib/ai/models";
 
 const ChatRequestSchema = z.object({
   conversationId: z.string().uuid().optional().nullable(),
+  conversationTitle: z.string().min(1).max(120).optional(),
   messages: z
     .array(
       z.object({
@@ -235,7 +236,8 @@ export async function POST(req: Request) {
         .from("conversations")
         .insert({
           user_id: user.id,
-          title: autoTitle,
+          title: parsed.data.conversationTitle ?? autoTitle,
+          project_folder: toolMode === "delusional" ? "Liminal" : null,
           model_id: modelId ?? null,
         })
         .select("id")
