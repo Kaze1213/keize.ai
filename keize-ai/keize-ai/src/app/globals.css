@@ -116,3 +116,36 @@
 .liminal-thinking-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#c4b5fd;box-shadow:0 0 16px rgba(196,181,253,.7);animation:liminal-pulse 1.5s ease-in-out infinite}
 @keyframes liminal-pulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.liminal-thinking-dot{animation:none}}
+
+
+/* Fix Markdown's light-theme text utility inside the dark Liminal surface.
+   MarkdownRenderer uses text-foreground, which otherwise resolves to the
+   global light-theme navy foreground when no .dark ancestor is present. */
+.liminal-answer .prose,
+.liminal-answer .prose p,
+.liminal-answer .prose li,
+.liminal-answer .prose td,
+.liminal-answer .prose th,
+.liminal-answer .prose blockquote,
+.liminal-answer .prose code,
+.liminal-answer .prose span {
+  color: rgba(248, 247, 255, .9) !important;
+}
+.liminal-answer .prose h1,
+.liminal-answer .prose h2,
+.liminal-answer .prose h3,
+.liminal-answer .prose h4 {
+  color: #e6d8ff !important;
+}
+.liminal-answer .prose strong,
+.liminal-answer .prose b {
+  color: #fff !important;
+  font-weight: 700;
+}
+.liminal-answer .prose a {
+  color: #c4b5fd !important;
+}
+.liminal-answer .prose pre,
+.liminal-answer .prose pre code {
+  color: #f8f7ff !important;
+}
