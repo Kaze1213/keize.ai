@@ -278,7 +278,17 @@ export function ChatWorkspace({
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         setMessages(nextMessages);
-        setErrorMsg(errData.error || `Request failed (${res.status}).`);
+        const detail =
+          typeof errData.details === "string"
+            ? errData.details
+            : errData.details
+              ? JSON.stringify(errData.details)
+              : "";
+        setErrorMsg(
+          [errData.error || `Request failed (${res.status}).`, detail]
+            .filter(Boolean)
+            .join(" | ")
+        );
         return;
       }
 
