@@ -17,7 +17,7 @@ const prompt=raw.trim();if(!prompt||busy)return;setError("");setInput("");
 const u:Line={id:crypto.randomUUID(),role:"user",content:prompt},a:Line={id:crypto.randomUUID(),role:"assistant",content:""},next=[...messages,u,a];setMessages(next);setBusy(true);
 const ctrl=new AbortController();abortRef.current=ctrl;
 try{
-const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({conversationId,modelId:"auto",toolMode:"delusional",messages:next.map(({role,content})=>({role,content})),webResearch:false,fileIds:[]})});
+const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({conversationId,modelId:"auto",toolMode:"delusional",messages:[...messages,userLine].map(({role,content})=>({role,content})),webResearch:false,fileIds:[]})});
 if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.details||d.error||("Request failed ("+res.status+")"));}
 const id=res.headers.get("X-Conversation-Id");if(id)setConversationId(id);
 const reader=res.body?.getReader();if(!reader)throw new Error("AI response stream unavailable.");
