@@ -88,9 +88,12 @@ export async function POST(req: Request) {
       });
 
       try {
+        const guestSystemPrompt = parsed.data.toolMode === "delusional"
+          ? guestContext.systemPrompt + "\n\nYou are LIMINAL, KEIZE.AI's imagination engine. Explore surreal fictional worlds, impossible concepts, thought experiments, mysteries and science-inspired imagination. Never present invented concepts as verified facts. Distinguish established science, plausible hypothesis and fiction. Never write one long essay: use a strong title, short descriptive headings, concise paragraphs, numbered sections, bullets and **bold** highlights. Explain the premise, internal rules, examples, implications, mysteries and unexpected reveals. Keep follow-up answers consistent with the current concept. End with 2 or 3 specific exploration paths unless the user requests a direct answer. Match the user's language."
+          : guestContext.systemPrompt;
         const result = streamText({
           model: getLanguageModel("google", "gemini-3.5-flash-lite"),
-          system: guestContext.systemPrompt,
+          system: guestSystemPrompt,
           messages: guestContext.messages,
           maxOutputTokens: 4096,
           abortSignal: req.signal,
