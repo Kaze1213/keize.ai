@@ -23,6 +23,7 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
   const query = searchParams.get("q")?.trim();
+  const mode = searchParams.get("mode");
 
   let dbQuery = supabase
     .from("conversations")
@@ -33,6 +34,9 @@ export async function GET(req: Request) {
 
   if (query) {
     dbQuery = dbQuery.ilike("title", `%${query}%`);
+  }
+  if (mode === "liminal") {
+    dbQuery = dbQuery.eq("project_folder", "Liminal");
   }
 
   const { data, error } = await dbQuery;
