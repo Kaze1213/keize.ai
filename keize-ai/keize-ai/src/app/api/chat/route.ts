@@ -228,7 +228,7 @@ export async function POST(req: Request) {
     // Create conversation if new
     if (!conversationId) {
       const autoTitle = latestUserMessage.content.slice(0, 64).trim() || "New Chat";
-      const { data: createdConv } = await supabase
+      const { data: createdConv, error: createConvError } = await supabase
         .from("conversations")
         .insert({
           user_id: user.id,
@@ -237,17 +237,31 @@ export async function POST(req: Request) {
         })
         .select("id")
         .single();
-      conversationId = createdConv?.id ?? null;
+
+      if (createConvError || !createdConv) {
+        console.error("Chat conversation create failed:", createConvError);
+        return NextResponse.json(
+          { error: "Could not save this chat. Check Supabase conversations table and its RLS policies.", details: createConvError?.message ?? "No conversation was returned." },
+          { status: 500 }
+        );
+      }
+      conversationId = createdConv.id;
     }
 
-    // Persist user message
-    if (conversationId) {
-      await supabase.from("messages").insert({
-        conversation_id: conversationId,
-        user_id: user.id,
-        role: "user",
-        content: latestUserMessage.content,
-      });
+    // Persist user message. Never silently continue when persistence fails.
+    const { error: userMessageError } = await supabase.from("messages").insert({
+      conversation_id: conversationId,
+      user_id: user.id,
+      role: "user",
+      content: latestUserMessage.content,
+    });
+
+    if (userMessageError) {
+      console.error("Chat user message save failed:", userMessageError);
+      return NextResponse.json(
+        { error: "Your message could not be saved. Check Supabase messages table and its RLS policies.", details: userMessageError.message },
+        { status: 500 }
+      );
     }
 
     // Intelligent Model Routing
@@ -292,7 +306,7 @@ export async function POST(req: Request) {
               usage?.outputTokens ?? estimateTokens(text);
 
             if (conversationId && text.trim()) {
-              await supabase.from("messages").insert({
+              const { error: assistantMessageError } = await supabase.from("messages").insert({
                 conversation_id: conversationId,
                 user_id: user.id,
                 role: "assistant",
@@ -304,7 +318,16 @@ export async function POST(req: Request) {
                 citations,
               });
 
-              await supabase
+              if (assistantMessageError) {
+                console.error("Chat assistant message save failed:", {
+                  requestId,
+                  conversationId,
+                  userId: user.id,
+                  error: assistantMessageError,
+                });
+              }
+
+              const { error: conversationUpdateError } = await supabase
                 .from("conversations")
                 .update({
                   last_message_at: new Date().toISOString(),
@@ -313,6 +336,14 @@ export async function POST(req: Request) {
                 })
                 .eq("id", conversationId)
                 .eq("user_id", user.id);
+
+              if (conversationUpdateError) {
+                console.error("Chat conversation timestamp update failed:", {
+                  requestId,
+                  conversationId,
+                  error: conversationUpdateError,
+                });
+              }
             }
 
             await recordUsageAndDeductCredits({
