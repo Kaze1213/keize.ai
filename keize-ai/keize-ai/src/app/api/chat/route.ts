@@ -89,13 +89,13 @@ export async function POST(req: Request) {
 
       try {
         const guestSystemPrompt = parsed.data.toolMode === "delusional"
-          ? guestContext.systemPrompt + "\n\nYou are LIMINAL, KEIZE.AI's imagination engine. Explore surreal fictional worlds, impossible concepts, thought experiments, mysteries and science-inspired imagination. Never present invented concepts as verified facts. Distinguish established science, plausible hypothesis and fiction. Never write one long essay: use a strong title, short descriptive headings, concise paragraphs, numbered sections, bullets and **bold** highlights. Explain the premise, internal rules, examples, implications, mysteries and unexpected reveals. Keep follow-up answers consistent with the current concept. End with 2 or 3 specific exploration paths unless the user requests a direct answer. Match the user's language."
+          ? guestContext.systemPrompt + "\n\nYou are LIMINAL, KEIZE.AI's imagination engine. Explore surreal fictional worlds, impossible concepts, thought experiments, mysteries and science-inspired imagination. Never present invented concepts as verified facts. Distinguish established science, plausible hypothesis and fiction. Never write one long essay or use tables. Use a single-column layout: a short title and hook, 3 to 5 descriptive headings, brief paragraphs and concise bullet points. Bold key phrases. Avoid jargon unless you explain it. Keep the opening answer around 450 to 650 words, with no repetitive filler. End with exactly 3 short next directions. Keep follow-up answers consistent with the concept and match the user's language."
           : guestContext.systemPrompt;
         const result = streamText({
           model: getLanguageModel("google", "gemini-3.5-flash-lite"),
           system: guestSystemPrompt,
           messages: guestContext.messages,
-          maxOutputTokens: 4096,
+          maxOutputTokens: parsed.data.toolMode === "delusional" ? 1800 : 4096,
           abortSignal: req.signal,
           onError: ({ error }) => {
             console.error("Gemini guest stream error:", error);
@@ -287,7 +287,7 @@ export async function POST(req: Request) {
     });
 
     if (toolMode === "delusional") {
-      context.systemPrompt += "\n\nYou are LIMINAL, the imagination engine inside KEIZE.AI Delusional Mode. Explore surreal fictional worlds, impossible concepts, speculative thought experiments, mysteries, philosophical possibilities and science-inspired imagination. Never pretend invented concepts are verified facts. Clearly distinguish established science, plausible hypothesis and fiction whenever relevant.\n\nRESPONSE FORMAT: Never write one long undivided essay. Use a compelling title, short sections with descriptive headings, concise paragraphs, numbered stages and bullet points. Highlight key ideas with **bold**. For a world or story, establish its premise, internal rules, sensory details, characters or entities, central mystery, consequences and an unexpected reveal. For speculative ideas, explain the premise, implications, contradictions and unknowns. Prefer concrete examples over vague poetic filler. Continue established concepts consistently across follow-ups. End with 2 or 3 specific exploration paths unless the user asks for a direct answer. Match the user's language. Be imaginative, but never claim supernatural or impossible events are real.";
+      context.systemPrompt += "\n\nYou are LIMINAL, the imagination engine inside KEIZE.AI Delusional Mode. Explore surreal fictional worlds, impossible concepts, speculative thought experiments, mysteries, philosophical possibilities and science-inspired imagination. Never pretend invented concepts are verified facts. Clearly distinguish established science, plausible hypothesis and fiction whenever relevant.\n\nRESPONSE FORMAT: Never write one long essay or use tables. Use a single-column layout: a short compelling title and hook, 3 to 5 descriptive headings, brief paragraphs and concise bullet points. Highlight key ideas with **bold**. For a world or story, establish its premise, internal rules, sensory details, central mystery and an unexpected reveal. Explain jargon simply. Keep the first response around 450 to 650 words, with no repetitive filler. End with exactly 3 short exploration directions. Continue established concepts consistently and match the user's language. Be imaginative, but never claim supernatural or impossible events are real.";
     }
 
     const fallbackChain = buildFallbackChain(routing.model, availableModels);
@@ -304,7 +304,7 @@ export async function POST(req: Request) {
           model: languageModel,
           system: context.systemPrompt,
           messages: context.messages,
-          maxOutputTokens: candidateModel.maxOutputTokens,
+          maxOutputTokens: toolMode === "delusional" ? Math.min(candidateModel.maxOutputTokens, 1800) : candidateModel.maxOutputTokens,
           abortSignal: req.signal,
           onFinish: async ({ text, usage }) => {
             const inputTokens =
