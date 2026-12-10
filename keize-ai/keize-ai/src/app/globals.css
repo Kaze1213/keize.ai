@@ -149,3 +149,64 @@
 .liminal-answer .prose pre code {
   color: #f8f7ff !important;
 }
+
+
+/* Liminal clean black theme: intentionally monochrome and low-motion */
+.liminal-shell {
+  background: #000 !important;
+  color: #f5f5f5;
+}
+.liminal-stars { display: none !important; }
+.liminal-shell header,
+.liminal-shell form { background: #000; }
+.liminal-shell .liminal-card {
+  background: #080808 !important;
+  border-color: #242424 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+}
+.liminal-shell .liminal-card:hover {
+  background: #101010 !important;
+  border-color: #555 !important;
+  transform: none !important;
+}
+.liminal-shell .liminal-answer {
+  color: #e8e8e8 !important;
+  background: #050505 !important;
+  border-color: #202020 !important;
+  box-shadow: none !important;
+}
+.liminal-shell .liminal-answer .prose,
+.liminal-shell .liminal-answer .prose p,
+.liminal-shell .liminal-answer .prose li,
+.liminal-shell .liminal-answer .prose td,
+.liminal-shell .liminal-answer .prose th,
+.liminal-shell .liminal-answer .prose blockquote,
+.liminal-shell .liminal-answer .prose code,
+.liminal-shell .liminal-answer .prose span {
+  color: #e8e8e8 !important;
+}
+.liminal-shell .liminal-answer h1,
+.liminal-shell .liminal-answer h2,
+.liminal-shell .liminal-answer h3,
+.liminal-shell .liminal-answer h4,
+.liminal-shell .liminal-answer strong,
+.liminal-shell .liminal-answer b {
+  color: #fff !important;
+}
+.liminal-shell .liminal-answer a { color: #d4d4d4 !important; }
+.liminal-shell .liminal-thinking-dot {
+  background: #ddd;
+  box-shadow: 0 0 8px rgba(255,255,255,.25);
+}
+.liminal-shell button,
+.liminal-shell textarea { accent-color: #fff; }
+.liminal-shell button:focus-visible,
+.liminal-shell textarea:focus-visible {
+  outline: 2px solid #888;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .liminal-shell * { scroll-behavior: auto !important; }
+}
