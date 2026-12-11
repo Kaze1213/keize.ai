@@ -19,6 +19,7 @@ import {
 import { Sidebar, type ConversationSummary } from "./sidebar";
 import { MessageBubble, type ChatMessageItem } from "./message-bubble";
 import { SetupBanner } from "./setup-banner";
+import { DelusionalMode } from "./delusional-mode";
 import { DEFAULT_MODEL_CONFIGS, type ModelConfigRecord } from "@/lib/ai/models";
 import type { EnvStatus } from "@/lib/env";
 
@@ -85,6 +86,7 @@ export function ChatWorkspace({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [modelsModalOpen, setModelsModalOpen] = useState(false);
+  const [experienceMode, setExperienceMode] = useState<"chat" | "delusional">("chat");
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -425,6 +427,8 @@ export function ChatWorkspace({
     }).catch(() => {});
   };
 
+  if (experienceMode === "delusional") return <DelusionalMode onExit={() => setExperienceMode("chat")} />;
+
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
       <Sidebar
@@ -472,6 +476,10 @@ export function ChatWorkspace({
             </select>
           </div>
 
+          <div className="absolute left-1/2 -translate-x-1/2 flex items-center rounded-full border border-border bg-surface p-1">
+            <button type="button" onClick={() => setExperienceMode("chat")} className="rounded-full bg-background px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm">Chat</button>
+            <button type="button" onClick={() => setExperienceMode("delusional")} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-surface-hover hover:text-foreground">✦ Delusional</button>
+          </div>
           <div className="flex items-center gap-2">
             {!initialUser && (
               <Link

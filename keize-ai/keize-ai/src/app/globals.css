@@ -70,3 +70,206 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted-foreground);
 }
+
+
+/* Liminal / Delusional mode */
+.liminal-shell{isolation:isolate;background:radial-gradient(ellipse at 50% 0%,#211a3c 0%,#101020 42%,#070811 100%)}
+.liminal-stars{position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:.34;background-image:radial-gradient(1px 1px at 8% 17%,#fff 99%,transparent),radial-gradient(1px 1px at 22% 72%,#c4b5fd 99%,transparent),radial-gradient(2px 2px at 38% 28%,#fff 99%,transparent),radial-gradient(1px 1px at 51% 84%,#fff 99%,transparent),radial-gradient(1px 1px at 67% 14%,#ddd6fe 99%,transparent),radial-gradient(2px 2px at 82% 56%,#fff 99%,transparent),radial-gradient(1px 1px at 93% 25%,#c4b5fd 99%,transparent);background-size:380px 330px}
+.liminal-card{box-shadow:inset 0 1px rgba(255,255,255,.035),0 14px 50px rgba(0,0,0,.12)}
+.liminal-answer{color:rgba(248,247,255,.88);font-size:14px;line-height:1.85}
+.liminal-answer h1,.liminal-answer h2,.liminal-answer h3{color:#f4efff;font-weight:650;letter-spacing:-.025em;margin:1.5rem 0 .65rem;line-height:1.3}
+.liminal-answer h1{font-size:1.7rem}.liminal-answer h2{font-size:1.25rem;color:#d9c8ff}.liminal-answer h3{font-size:1rem;color:#c4b5fd}
+.liminal-answer strong{color:#e9ddff;font-weight:650}.liminal-answer ul,.liminal-answer ol{margin:.7rem 0 1rem 1.3rem;padding:0}.liminal-answer ul{list-style:disc}.liminal-answer ol{list-style:decimal}.liminal-answer li{padding-left:.25rem;margin:.35rem 0}
+.liminal-answer blockquote{border-left:2px solid #a78bfa;margin:1rem 0;padding:.5rem 1rem;color:#d6c9f3;background:rgba(167,139,250,.07);border-radius:0 .75rem .75rem 0}.liminal-answer p{margin:.7rem 0}
+@media(prefers-reduced-motion:reduce){.liminal-card{transition:none}}
+
+/* Readable single-column Liminal response */
+.liminal-answer{max-width:100%;overflow-wrap:anywhere;color:rgba(248,247,255,.9);font-size:15px;line-height:1.8}
+.liminal-answer .prose{max-width:none}
+.liminal-answer h1{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 1rem;color:#f5efff}
+.liminal-answer h2{font-size:1.22rem;margin:1.65rem 0 .55rem;color:#d9c8ff}
+.liminal-answer h3{font-size:1.02rem;margin:1.25rem 0 .45rem;color:#c4b5fd}
+.liminal-answer p{margin:.7rem 0;max-width:78ch}
+.liminal-answer ul,.liminal-answer ol{margin:.65rem 0 1.1rem 1.3rem}
+.liminal-answer li{padding-left:.25rem;margin:.4rem 0}
+.liminal-answer table{display:block;max-width:100%;overflow-x:auto}
+.liminal-answer strong{color:#f0e6ff}
+.liminal-answer hr{border-color:rgba(255,255,255,.1);margin:1.25rem 0}
+
+/* Liminal performance and readable long-form layout */
+.liminal-shell{background:#090a14;background-image:radial-gradient(ellipse at 18% 8%,rgba(94,65,158,.19),transparent 42%),radial-gradient(ellipse at 88% 72%,rgba(31,91,125,.12),transparent 38%)}
+.liminal-stars{opacity:.18;background-size:520px 460px;contain:strict}
+.liminal-card{box-shadow:0 8px 26px rgba(0,0,0,.16);backdrop-filter:none}
+.liminal-card:hover{transform:translateY(-2px)}
+.liminal-answer{font-size:15px;line-height:1.85;max-width:100%;overflow-wrap:anywhere}
+.liminal-answer .prose{max-width:none}
+.liminal-answer h1{font-size:clamp(1.55rem,3vw,2.1rem);line-height:1.2;margin:.1rem 0 1rem}
+.liminal-answer h2{font-size:1.2rem;line-height:1.35;margin:1.5rem 0 .55rem}
+.liminal-answer h3{font-size:1rem;line-height:1.4;margin:1.15rem 0 .4rem}
+.liminal-answer p{max-width:78ch;margin:.65rem 0}
+.liminal-answer ul,.liminal-answer ol{margin:.6rem 0 1rem 1.2rem}
+.liminal-answer li{margin:.35rem 0}
+.liminal-answer table,.liminal-answer tbody{display:block;width:100%}
+.liminal-answer tr{display:block;margin:.6rem 0;padding:.75rem 1rem;border:1px solid rgba(255,255,255,.09);border-radius:.8rem;background:rgba(255,255,255,.025)}
+.liminal-answer th,.liminal-answer td{display:block;border:0!important;padding:.2rem 0!important;text-align:left!important}
+.liminal-answer th{color:#c4b5fd;font-size:.78rem}
+.liminal-thinking-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#c4b5fd;box-shadow:0 0 16px rgba(196,181,253,.7);animation:liminal-pulse 1.5s ease-in-out infinite}
+@keyframes liminal-pulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.liminal-thinking-dot{animation:none}}
+
+
+/* Fix Markdown's light-theme text utility inside the dark Liminal surface.
+   MarkdownRenderer uses text-foreground, which otherwise resolves to the
+   global light-theme navy foreground when no .dark ancestor is present. */
+.liminal-answer .prose,
+.liminal-answer .prose p,
+.liminal-answer .prose li,
+.liminal-answer .prose td,
+.liminal-answer .prose th,
+.liminal-answer .prose blockquote,
+.liminal-answer .prose code,
+.liminal-answer .prose span {
+  color: rgba(248, 247, 255, .9) !important;
+}
+.liminal-answer .prose h1,
+.liminal-answer .prose h2,
+.liminal-answer .prose h3,
+.liminal-answer .prose h4 {
+  color: #e6d8ff !important;
+}
+.liminal-answer .prose strong,
+.liminal-answer .prose b {
+  color: #fff !important;
+  font-weight: 700;
+}
+.liminal-answer .prose a {
+  color: #c4b5fd !important;
+}
+.liminal-answer .prose pre,
+.liminal-answer .prose pre code {
+  color: #f8f7ff !important;
+}
+
+
+/* Liminal clean black theme: intentionally monochrome and low-motion */
+.liminal-shell {
+  background: #000 !important;
+  color: #f5f5f5;
+}
+.liminal-stars { display: none !important; }
+.liminal-shell header,
+.liminal-shell form { background: #000; }
+.liminal-shell .liminal-card {
+  background: #080808 !important;
+  border-color: #242424 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+}
+.liminal-shell .liminal-card:hover {
+  background: #101010 !important;
+  border-color: #555 !important;
+  transform: none !important;
+}
+.liminal-shell .liminal-answer {
+  color: #e8e8e8 !important;
+  background: #050505 !important;
+  border-color: #202020 !important;
+  box-shadow: none !important;
+}
+.liminal-shell .liminal-answer .prose,
+.liminal-shell .liminal-answer .prose p,
+.liminal-shell .liminal-answer .prose li,
+.liminal-shell .liminal-answer .prose td,
+.liminal-shell .liminal-answer .prose th,
+.liminal-shell .liminal-answer .prose blockquote,
+.liminal-shell .liminal-answer .prose code,
+.liminal-shell .liminal-answer .prose span {
+  color: #e8e8e8 !important;
+}
+.liminal-shell .liminal-answer h1,
+.liminal-shell .liminal-answer h2,
+.liminal-shell .liminal-answer h3,
+.liminal-shell .liminal-answer h4,
+.liminal-shell .liminal-answer strong,
+.liminal-shell .liminal-answer b {
+  color: #fff !important;
+}
+.liminal-shell .liminal-answer a { color: #d4d4d4 !important; }
+.liminal-shell .liminal-thinking-dot {
+  background: #ddd;
+  box-shadow: 0 0 8px rgba(255,255,255,.25);
+}
+.liminal-shell button,
+.liminal-shell textarea { accent-color: #fff; }
+.liminal-shell button:focus-visible,
+.liminal-shell textarea:focus-visible {
+  outline: 2px solid #888;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .liminal-shell * { scroll-behavior: auto !important; }
+}
+
+
+/* Liminal editorial system: black canvas, layered charcoal surfaces, silver type */
+.liminal-shell {
+  background:#000 !important;
+  color:#f4f4f5;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color-scheme:dark;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.liminal-shell ::selection{background:#e5e5e5;color:#080808}
+.liminal-header{background:rgba(0,0,0,.96);border-color:#202020}
+.liminal-hero{padding:clamp(1rem,3vw,2.5rem) 0 0}
+.liminal-eyebrow{background:#090909;border-color:#303030;letter-spacing:.25em}
+.liminal-display{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.02;letter-spacing:-.055em}
+.liminal-display span{color:#929292;font-style:italic}
+.liminal-concept-grid{gap:16px}
+.liminal-card{
+ position:relative;min-height:250px;overflow:hidden;
+ display:flex;flex-direction:column;
+ padding:26px 28px!important;
+ border:1px solid #292929!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#101010 0%,#070707 62%,#050505 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 12px 32px rgba(0,0,0,.28)!important;
+ transition:border-color .22s ease,background .22s ease,transform .22s ease!important;
+}
+.liminal-card:before{content:"";position:absolute;left:0;top:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);pointer-events:none}
+.liminal-card:hover{border-color:#666!important;background:linear-gradient(145deg,#151515,#090909 72%)!important;transform:translateY(-3px)!important}
+.liminal-index{font-family:Georgia,serif;font-size:14px;font-style:italic;color:#777;letter-spacing:.08em}
+.liminal-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #333;border-radius:50%;color:#d5d5d5;background:#0b0b0b}
+.liminal-card-title{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.025em;color:#f5f5f5}
+.liminal-card-footer{padding-top:16px;border-top:1px solid #242424;color:#929292;font-size:9px;font-weight:700;letter-spacing:.2em}
+.liminal-arrow{font-size:17px;color:#ddd;transition:transform .2s ease}
+.liminal-card:hover .liminal-arrow{transform:translate(3px,-3px)}
+.liminal-answer{max-width:100%;font-size:16px;line-height:1.85;letter-spacing:.002em;color:#e5e5e5;background:#050505!important;border-color:#252525!important;box-shadow:0 16px 44px rgba(0,0,0,.22)!important}
+.liminal-response-mark{display:grid;place-items:center;width:25px;height:25px;border:1px solid #454545;border-radius:50%;color:#f2f2f2;font-size:12px}
+.liminal-answer .prose{max-width:72ch;margin:0 auto;color:#dedede;font-size:16px;line-height:1.85}
+.liminal-answer .prose p{margin:0 0 1.05rem;color:#d4d4d4!important;line-height:1.85}
+.liminal-answer .prose h1,.liminal-answer .prose h2,.liminal-answer .prose h3,.liminal-answer .prose h4{font-family:Georgia,"Times New Roman",serif;color:#fafafa!important;font-weight:500;letter-spacing:-.025em;line-height:1.25}
+.liminal-answer .prose h1{font-size:clamp(2rem,4vw,2.8rem);margin:0 0 1.4rem}
+.liminal-answer .prose h2{font-size:1.55rem;margin:2.25rem 0 .8rem;padding-top:1.2rem;border-top:1px solid #242424}
+.liminal-answer .prose h3{font-size:1.2rem;margin:1.5rem 0 .55rem}
+.liminal-answer .prose strong,.liminal-answer .prose b{color:#fff!important;font-weight:700}
+.liminal-answer .prose ul,.liminal-answer .prose ol{margin:.7rem 0 1.35rem;padding-left:1.35rem}
+.liminal-answer .prose li{padding-left:.25rem;margin:.45rem 0;color:#d0d0d0!important}
+.liminal-answer .prose li::marker{color:#888}
+.liminal-answer .prose blockquote{margin:1.4rem 0;padding:.25rem 0 .25rem 1.1rem;border-left:2px solid #777;color:#bcbcbc!important}
+.liminal-answer .prose hr{border-color:#292929;margin:2rem 0}
+.liminal-answer .prose code{color:#f0f0f0!important;background:#151515;border:1px solid #292929;border-radius:4px;padding:.12rem .35rem}
+.liminal-answer .prose pre{background:#101010!important;border:1px solid #292929;border-radius:10px;padding:1rem}
+.liminal-answer .prose a{color:#fff!important;text-decoration:underline;text-decoration-color:#777;text-underline-offset:3px}
+.liminal-composer{background:#080808!important;border-color:#303030!important;box-shadow:0 10px 38px rgba(0,0,0,.45)}
+.liminal-composer:focus-within{border-color:#777!important}
+.liminal-shell button:focus-visible,.liminal-shell textarea:focus-visible{outline:2px solid #aaa;outline-offset:3px}
+@media(max-width:640px){
+ .liminal-card{min-height:220px;padding:22px!important}
+ .liminal-answer{padding:22px!important}
+ .liminal-answer .prose{font-size:15px;line-height:1.8}
+ .liminal-answer .prose h1{font-size:2rem}
+ .liminal-answer .prose h2{font-size:1.35rem}
+}
+@media(prefers-reduced-motion:reduce){.liminal-card,.liminal-arrow{transition:none!important}.liminal-card:hover{transform:none!important}}
